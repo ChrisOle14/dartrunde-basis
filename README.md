@@ -54,4 +54,8 @@ Die App startet danach im Vollbild und bei jedem Hochfahren. Der Installer nimmt
 - Die Ansagen erzeugt der PC beim ersten Mal selbst über die kostenlose Microsoft-Stimme, dafür braucht er Internet.
 - Freche Sprüche nach schlechten Runden gehören dazu. Wer das nicht mag, schaltet in den Optionen den Ansager aus.
 
+## Fehler melden
+
+Fehler und Ideen gern als Issue hier im Repository.
+
 Nutzung auf eigene Gefahr. `static/qrcode.js` stammt von Kazuhiko Arase (MIT-Lizenz).
