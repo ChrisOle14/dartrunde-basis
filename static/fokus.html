@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kamera scharf stellen</title>
+<style>
+  :root { --bg: #0d0b12; --fg: #f4efe6; --mut: #9a93a6; --good: #3fdc8a; --bad: #ff5a6e; --gold: #ffc94d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: system-ui, sans-serif; padding: 16px; }
+  h1 { font-size: 1.2rem; margin: 0 0 8px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  button { font-size: 1rem; padding: 10px 14px; border-radius: 10px; border: 1px solid #443d52; background: #1d1826; color: var(--fg); }
+  button.on { background: var(--gold); color: #111; border-color: var(--gold); }
+  .big { font-size: 4.5rem; font-weight: 800; line-height: 1; margin: 8px 0; font-variant-numeric: tabular-nums; }
+  .trend { font-size: 2rem; font-weight: 700; min-height: 2.4rem; }
+  .warm { color: var(--good); } .kalt { color: var(--bad); }
+  .mut { color: var(--mut); }
+  img { width: 100%; max-width: 640px; border-radius: 8px; display: block; margin-top: 12px; }
+</style>
+</head>
+<body>
+<h1>Kamera scharf stellen</h1>
+<div class="row" id="cams"></div>
+<div class="mut">Schärfe jetzt</div>
+<div class="big" id="val">…</div>
+<div class="trend" id="trend"></div>
+<div class="mut">Bester Wert bisher: <b id="best">–</b> · Langsam drehen, kurz warten, Wert ablesen.</div>
+<img id="pic" alt="Kamerabild">
+<script>
+const params = new URLSearchParams(location.search);
+let cam = +(params.get("k") || 1), best = 0, last = null;
+const camsEl = document.getElementById("cams");
+[0, 1, 2].forEach((k) => {
+  const b = document.createElement("button"); b.textContent = "Kamera " + k;
+  b.onclick = () => { cam = k; best = 0; last = null; mark(); };
+  b.dataset.k = k; camsEl.appendChild(b);
+});
+function mark() { camsEl.querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.k === cam)); }
+mark();
+const cv = document.createElement("canvas"), ctx = cv.getContext("2d", { willReadFrequently: true });
+async function tick() {
+  try {
+    const r = await fetch(`/api/camera/snapshot/${cam}?overlay=0&t=${Date.now()}`, { credentials: "same-origin" });
+    if (!r.ok) throw new Error(r.status);
+    const blob = await r.blob();
+    const bmp = await createImageBitmap(blob);
+    cv.width = bmp.width; cv.height = bmp.height; ctx.drawImage(bmp, 0, 0);
+    document.getElementById("pic").src = URL.createObjectURL(blob);
+    // Schaerfe: Varianz des Laplace-Filters im mittleren Bildbereich (dort liegt das Board)
+    const w = bmp.width, h = bmp.height, x0 = Math.round(w * 0.25), y0 = Math.round(h * 0.22), cw = Math.round(w * 0.5), ch = Math.round(h * 0.56);
+    const d = ctx.getImageData(x0, y0, cw, ch).data;
+    const g = new Float32Array(cw * ch);
+    for (let i = 0, j = 0; i < d.length; i += 4, j++) g[j] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    let s = 0, s2 = 0, n = 0;
+    for (let y = 1; y < ch - 1; y++) for (let x = 1; x < cw - 1; x++) {
+      const k = y * cw + x, l = 4 * g[k] - g[k - 1] - g[k + 1] - g[k - cw] - g[k + cw];
+      s += l; s2 += l * l; n++;
+    }
+    const v = s2 / n - (s / n) * (s / n);
+    document.getElementById("val").textContent = Math.round(v);
+    const t = document.getElementById("trend");
+    if (last !== null) {
+      const rel = (v - last) / Math.max(last, 1);
+      if (rel > 0.04) { t.textContent = "▲ wärmer – weiter so"; t.className = "trend warm"; }
+      else if (rel < -0.04) { t.textContent = "▼ kälter – zurückdrehen"; t.className = "trend kalt"; }
+      else { t.textContent = "≈ gleich"; t.className = "trend mut"; }
+    }
+    last = v; if (v > best) best = v;
+    document.getElementById("best").textContent = Math.round(best);
+  } catch (e) {
+    document.getElementById("trend").textContent = "Kein Bild (" + e.message + ")";
+  }
+  setTimeout(tick, 1200);
+}
+tick();
+</script>
+</body>
+</html>

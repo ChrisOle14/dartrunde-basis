@@ -1,0 +1,67 @@
+# Python
+__pycache__/
+*.pyc
+
+# Daten vom Dart-PC: Spieler, Statistik, Fotos, Einstellungen
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+kalibrierung*.json
+board_foto.jpg
+board_schrift.png
+spitzen_lernen.json
+wertung_lernen.json
+lokal.json
+fotos/
+profilbilder/
+sicherungen/
+backups/
+export*.json
+*.log
+
+# eingebettetes Python des Installers
+python/
+
+# Windows / Editor
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Laufzeitdateien der App
+calib*.json
+testprotokoll/
+laufendes-spiel.json
+update-status.json
+github-stand.json
+waechter.log
+
+# Online-Spiel: eigenes Zertifikat und Schluessel des Dart-PCs
+online-zertifikat.pem
+online-schluessel.pem
+
+# Lerndaten (eigene und eingelesene Wuerfe)
+lerndaten/
+
+# ElevenLabs: Schluessel nur auf dem Dart-PC
+elevenlabs-schluessel.txt
+
+# Neuronales Netz (vom Dartrunde-Server, nicht im Repo)
+modell/
+
+# Finish- und 180-Videos (finish-videos/) und fertige Ansagen (stimme/) liegen im Repository.
+# Nur die Probe-Dateien beim Erzeugen nicht:
+stimme/*.tmp
+
+# Design-Pruefung: Bildschirmaufnahmen nur lokal
+.impeccable/review/
+.taste-skill/
+
+# Schluessel und Zertifikate vom Dart-PC (nie ins Repository)
+*.pem
+ha-schluessel.txt
+
+# Sicher speichern: Zwischenstand und letzte gute Kopie
+*.json.neu
+*.json.bak
